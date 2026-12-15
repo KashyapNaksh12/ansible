@@ -1,0 +1,24 @@
+---
+# Mount or unmount filesystems and optionally persist them in /etc/fstab.
+# Usage: edit the `mounts` list or pass it with -e @mounts.yml.
+- name: Manage filesystem mounts
+  hosts: all
+  become: true
+  vars:
+    mounts:
+      - path: /data
+        src: /dev/xvdf
+        fstype: xfs
+        state: mounted          # mounted | present | unmounted | absent
+        opts: defaults,nofail
+  tasks:
+    - name: Manage filesystem entries
+      ansible.posix.mount:
+        path: "{{ item.path }}"
+        src: "{{ item.src }}"
+        fstype: "{{ item.fstype }}"
+        opts: "{{ item.opts | default('defaults') }}"
+        state: "{{ item.state | default('mounted') }}"
+      loop: "{{ mounts }}"
+      loop_control:
+        label: "{{ item.path }}"
