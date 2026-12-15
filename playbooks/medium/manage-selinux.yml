@@ -1,0 +1,14 @@
+---
+# Configure SELinux policy and enforcement state on supported Linux hosts.
+# Usage: ansible-playbook playbooks/medium/manage-selinux.yml -e selinux_state=permissive
+- name: Manage SELinux
+  hosts: all
+  become: true
+  vars:
+    selinux_state: enforcing    # enforcing | permissive | disabled
+    selinux_policy: targeted
+  tasks:
+    - name: Configure SELinux
+      ansible.posix.selinux:
+        policy: "{{ selinux_policy }}"
+        state: "{{ selinux_state }}"
