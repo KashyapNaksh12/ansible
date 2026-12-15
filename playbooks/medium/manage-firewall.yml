@@ -1,0 +1,44 @@
+---
+# Manage firewalld state and permanent service/port rules.
+# firewalld must be available in the target OS repositories.
+# Usage: edit `firewall_services` and `firewall_ports` before running.
+- name: Manage firewalld rules
+  hosts: all
+  become: true
+  vars:
+    firewall_state: started
+    firewall_enabled: true
+    firewall_zone: public
+    firewall_services:
+      - ssh
+      - https
+    firewall_ports: []        # e.g. [{port: "8080", protocol: tcp}]
+  tasks:
+    - name: Install firewalld
+      ansible.builtin.package:
+        name: firewalld
+        state: present
+
+    - name: Ensure firewalld is running
+      ansible.builtin.service:
+        name: firewalld
+        state: "{{ firewall_state }}"
+        enabled: "{{ firewall_enabled }}"
+
+    - name: Configure allowed services
+      ansible.posix.firewalld:
+        service: "{{ item }}"
+        zone: "{{ firewall_zone }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop: "{{ firewall_services }}"
+
+    - name: Configure allowed ports
+      ansible.posix.firewalld:
+        port: "{{ item.port }}/{{ item.protocol | default('tcp') }}"
+        zone: "{{ firewall_zone }}"
+        permanent: true
+        immediate: true
+        state: enabled
+      loop: "{{ firewall_ports }}"
