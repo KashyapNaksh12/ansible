@@ -1,0 +1,37 @@
+---
+# Install auditd and persist a small baseline of Linux audit rules.
+# Usage: edit `audit_rules` to match the files and actions to monitor.
+- name: Configure auditd
+  hosts: all
+  become: true
+  vars:
+    audit_rules:
+      - "-w /etc/passwd -p wa -k identity"
+      - "-w /etc/group -p wa -k identity"
+      - "-w /etc/shadow -p wa -k identity"
+      - "-w /etc/sudoers -p wa -k scope"
+  tasks:
+    - name: Install auditd
+      ansible.builtin.package:
+        name: audit
+        state: present
+
+    - name: Ensure auditd is enabled and running
+      ansible.builtin.service:
+        name: auditd
+        state: started
+        enabled: true
+
+    - name: Install local audit rules
+      ansible.builtin.copy:
+        dest: /etc/audit/rules.d/99-local.rules
+        content: "{{ audit_rules | join('\n') }}\n"
+        owner: root
+        group: root
+        mode: "0600"
+      notify: Load audit rules
+
+  handlers:
+    - name: Load audit rules
+      ansible.builtin.command: augenrules --load
+      changed_when: true
