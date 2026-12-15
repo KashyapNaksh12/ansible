@@ -68,6 +68,8 @@ Run everything from the repo root so `ansible.cfg` gets picked up.
 | `memcached.yml` | Installs memcached on Amazon Linux 2023, localhost only by default, configurable memory and port | `... -e memcached_memory_mb=512` |
 | `ssm-agent.yml` | Ensures the AWS Systems Manager agent is installed, running and enabled | |
 | `manage-firewall.yml` | Installs firewalld and manages permanent service and port rules | edit `firewall_services` and `firewall_ports` |
+| `manage-selinux.yml` | Configures SELinux policy and enforcement state | `... -e selinux_state=permissive` |
+| `configure-auditd.yml` | Installs auditd and persists file monitoring rules | edit the `audit_rules` list |
 
 ## Secrets (Ansible Vault)
 
