@@ -34,6 +34,7 @@ Run everything from the repo root so `ansible.cfg` gets picked up.
 | `manage-cron.yml` | Installs cronie and adds or removes cron jobs | edit the `cron_jobs` list |
 | `copy-files.yml` | Pushes files or directories to servers, backing up anything it overwrites | `... -e src=./app.env -e dest=/opt/app/.env` |
 | `run-command.yml` | Runs one shell command everywhere and saves output to `reports/command-<date>.txt` | `... -e cmd="df -h /"` |
+| `manage-mounts.yml` | Mounts or unmounts filesystems and manages persistent `/etc/fstab` entries | edit the `mounts` list |
 
 ## Medium playbooks
 
@@ -66,6 +67,7 @@ Run everything from the repo root so `ansible.cfg` gets picked up.
 | `cert-expiry.yml` | Read-only TLS certificate expiry report, fails hosts inside the warning window, writes `reports/certs-*.txt` | `... -e warn_days=30` |
 | `memcached.yml` | Installs memcached on Amazon Linux 2023, localhost only by default, configurable memory and port | `... -e memcached_memory_mb=512` |
 | `ssm-agent.yml` | Ensures the AWS Systems Manager agent is installed, running and enabled | |
+| `manage-firewall.yml` | Installs firewalld and manages permanent service and port rules | edit `firewall_services` and `firewall_ports` |
 
 ## Secrets (Ansible Vault)
 
